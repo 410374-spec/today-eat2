@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天吃什麼捏？ </title>
+    <style>
+        :root {
+            --primary-color: #ff6b6b;
+            --secondary-color: #4ecdc4;
+            --dark-color: #2d3436;
+            --light-color: #f7f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, "Microsoft JhengHei";
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            padding: 30px;
+            width: 100%;
+            max-width: 550px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* 三軌選擇器大外框 */
+        .track-section {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+            border: 1px solid #e9ecef;
+        }
+
+        .track-title {
+            font-weight: bold;
+            font-size: 15px;
+            color: #495057;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .grid-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .opt-btn {
+            background-color: white;
+            border: 2px solid #ced4da;
+            border-radius: 10px;
+            padding: 10px 5px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+            color: var(--dark-color);
+        }
+
+        .opt-btn:hover {
+            border-color: var(--primary-color);
+            background-color: #fff5f5;
+        }
+
+        .opt-btn.selected {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* 盲盒展示區 */
+        .slot-machine {
+            background-color: var(--light-color);
+            border: 3px dashed #b2bec3;
+            border-radius: 15px;
+            padding: 25px 20px;
+            margin-bottom: 25px;
+            font-size: 26px;
+            font-weight: bold;
+            color: #636e72;
+            min-height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .slot-machine.active {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+            background-color: #fff5f5;
+            transform: scale(1.03);
+        }
+
+        .btn-spin {
+            background-color: #6c5ce7;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4);
+            transition: transform 0.1s, background-color 0.2s;
+            width: 80%;
+        }
+
+        .btn-spin:hover {
+            background-color: #5b4cc4;
+        }
+
+        /* 導航按鈕樣式 */
+        .action-group {
+            display: none;
+            gap: 15px;
+            margin-top: 25px;
+            justify-content: center;
+        }
+
+        .btn-action {
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-action:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-maps {
+            background-color: #4285F4;
+            color: white;
+        }
+
+        .btn-delivery-main {
+            background-color: #2d3436;
+            color: white;
+        }
+
+        .delivery-options {
+            display: none;
+            gap: 15px;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f1f2f6;
+            border-radius: 12px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-panda {
+            background-color: #d80c54;
+            color: white;
+        }
+
+        .btn-uber {
+            background-color: #06c167;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>今天吃什麼？</h1>
+    <div class="subtitle">🚀 5.0 三軌智慧推薦決策系統</div>
+
+    <div class="track-section">
+        <div class="track-title">🌦️ 第一軌：今天天氣如何？</div>
+        <div class="grid-options" id="weatherTrack">
+            <div class="opt-btn" data-val="sunny">超熱</div>
+            <div class="opt-btn" data-val="rainy">下雨</div>
+            <div class="opt-btn" data-val="cold">超冷</div>
+        </div>
+    </div>
+
+    <div class="track-section">
+        <div class="track-title">🧠 第二軌：現在心情/狀態？</div>
+        <div class="grid-options" id="moodTrack">
+            <div class="opt-btn" data-val="stressed">壓力大大大</div>
+            <div class="opt-btn" data-val="happy">開心開心</div>
+            <div class="opt-btn" data-val="lazy">累</div>
+        </div>
+    </div>
+
+    <div class="track-section">
+        <div class="track-title">💰 第三軌：摸摸錢包厚度？</div>
+        <div class="grid-options" id="moneyTrack">
+            <div class="opt-btn" data-val="poor">吃土</div>
+            <div class="opt-btn" data-val="normal">普普</div>
+            <div class="opt-btn" data-val="rich">有錢</div>
+        </div>
+    </div>
+
+    <div class="slot-machine" id="resultDisplay">
+        🤖 請選好上方三軌狀況，由 AI 幫你決策
+    </div>
+
+    <button class="btn-spin" id="spinBtn">啟動三軌智慧盲盒！</button>
+
+    <div class="action-group" id="actionGroup">
+        <button class="btn-action btn-maps" id="mapsBtn">📍 帶我去吃 (導航)</button>
+        <button class="btn-action btn-delivery-main" id="deliveryMainBtn">🛵 我要叫外送...</button>
+    </div>
+
+    <div class="delivery-options" id="deliveryOptions">
+        <button class="btn-action btn-panda" id="pandaBtn">💗 Foodpanda APP</button>
+        <button class="btn-action btn-uber" id="uberBtn">💚 Uber Eats APP</button>
+    </div>
+</div>
+
+<script>
+    // 🧠 智慧決策矩陣：根據不同條件動態交叉篩選
+    const foodPools = {
+        // 天氣防線
+        sunny: ["日式蕎麥涼麵", "芒果雪花冰", "手搖飲+輕食沙拉", "壽司海鮮丼", "韓式冷麵"],
+        rainy: ["熱騰騰鍋燒意麵", "麻辣大腸臭豆腐", "排骨酥湯麵", "麻油雞麵線", "酸辣土豆絲"],
+        cold: ["藥燉排骨", "鍋燒意麵", "小火鍋", "牛肉湯", "咖哩烏龍麵"],
+        
+        // 心情防線
+        stressed: ["美式快餐", "鹽酥雞", "超大碳烤雞排", "披薩", "巧克力熔岩蛋糕"],
+        happy: ["日式燒肉吃到飽", "居酒屋", "義大利麵", "韓式部隊鍋+炸雞", "泰式檸檬魚大餐"],
+        lazy: ["便當", "連鎖水餃鍋貼", "吉野家", "麥當勞歡樂送", "超商微波微熱便當"],
+        
+        // 財務防線
+        poor: ["乾麵加貢丸湯", "滷肉飯加滷蛋", "台式乾拌麵", "肉燥飯便當", "關東煮黑輪"],
+        normal: ["台式排骨便當", "牛肉麵", "豚骨拉麵", "小籠包餐點", "鐵板燒簡餐"],
+        rich: ["高級和牛燒烤", "頂級無菜單料理", "美式肋眼牛排", "Buffet", "黑鮪魚生魚片大餐"]
+    };
+
+    let selections = { weather: null, mood: null, money: null };
+    let isSpinning = false;
+    let finalFood = "";
+
+    // 幫三軌按鈕綁定點擊事件（每軌隻能選一個）
+    function setupTrack(trackId, key) {
+        const container = document.getElementById(trackId);
+        const btns = container.querySelectorAll('.opt-btn');
+        btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isSpinning) return;
+                btns.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selections[key] = btn.getAttribute('data-val');
+            });
+        });
+    }
+
+    setupTrack('weatherTrack', 'weather');
+    setupTrack('moodTrack', 'mood');
+    setupTrack('moneyTrack', 'money');
+
+    const spinBtn = document.getElementById('spinBtn');
+    const resultDisplay = document.getElementById('resultDisplay');
+    const actionGroup = document.getElementById('actionGroup');
+    const deliveryOptions = document.getElementById('deliveryOptions');
+
+    // 點擊智慧抽獎
+    spinBtn.addEventListener('click', () => {
+        // 防呆驗證：必須三軌都選才給抽
+        if (!selections.weather || !selections.mood || !selections.money) {
+            alert("請把『天氣』、『心情』、『財務』三軌都選好，AI 才能幫你精準計算喔！🧐");
+            return;
+        }
+
+        if (isSpinning) return;
+
+        isSpinning = true;
+        actionGroup.style.display = 'none';
+        deliveryOptions.style.display = 'none';
+        resultDisplay.classList.add('active');
+
+        // 🧠 智慧融合演算法：把三軌對應的食物池全部融合成一個綜合大池子
+        let finalPool = [
+            ...foodPools[selections.weather],
+            ...foodPools[selections.mood],
+            ...foodPools[selections.money]
+        ];
+
+        let counter = 0;
+        const interval = setInterval(() => {
+            const randomFood = finalPool[Math.floor(Math.random() * finalPool.length)];
+            resultDisplay.innerText = "🎰 AI 計算中：" + randomFood;
+            counter++;
+
+            if (counter > 25) {
+                clearInterval(interval);
+                
+                finalFood = finalPool[Math.floor(Math.random() * finalPool.length)];
+                resultDisplay.innerText = "🎉 智慧推薦結果：" + finalFood;
+                resultDisplay.classList.remove('active');
+                isSpinning = false;
+
+                actionGroup.style.display = 'flex';
+            }
+        }, 80);
+    });
+
+    // 導航到 Google Maps
+    document.getElementById('mapsBtn').addEventListener('click', () => {
+        if (!finalFood) return;
+        const query = encodeURIComponent("附近 " + finalFood);
+        const webUrl = "http://googleusercontent.com/maps.google.com/4" + query;
+        window.open(webUrl, '_blank');
+    });
+
+    // 外送選單展開
+    document.getElementById('deliveryMainBtn').addEventListener('click', () => {
+        deliveryOptions.style.display = (deliveryOptions.style.display === 'flex') ? 'none' : 'flex';
+    });
+
+    // 串接 Foodpanda
+    document.getElementById('pandaBtn').addEventListener('click', () => {
+        if (!finalFood) return;
+        const query = encodeURIComponent(finalFood);
+        const appUrl = "foodpanda://restaurants?search=" + query;
+        const webUrl = "https://www.foodpanda.com.tw/restaurants?search=" + query;
+        window.location.href = appUrl;
+        setTimeout(() => { window.open(webUrl, '_blank'); }, 500);
+    });
+
+    // 串接 Uber Eats
+    document.getElementById('uberBtn').addEventListener('click', () => {
+        if (!finalFood) return;
+        const query = encodeURIComponent(finalFood);
+        const appUrl = "ubereats://search?q=" + query;
+        const webUrl = "https://www.ubereats.com/tw/search?q=" + query;
+        window.location.href = appUrl;
+        setTimeout(() => { window.open(webUrl, '_blank'); }, 500);
+    });
+</script>
+
+</body>
+</html>
